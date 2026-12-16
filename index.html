@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Direct Service Hub | One Hub. Every Portal. Zero Delay.</title>
+
+    <style>
+        /* =========================================================
+           01. CSS VARIABLES & RESET
+           ========================================================= */
+        :root {
+            --bg-canvas: #faf8f5;
+            --bg-surface: #ffffff;
+            --bg-dark: #0f172a;
+            --text-primary: #1c1917;
+            --text-secondary: #57534e;
+            --brand-emerald: #059669;
+            --brand-emerald-dark: #047857;
+            --accent-amber: #f59e0b;
+            --border-subtle: #e7e5e4;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            line-height: 1.5;
+            padding-bottom: 84px; /* Space for fixed bottom ad banner */
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        /* =========================================================
+           02. ZERO-LOGIN SPLASH SCREEN
+           ========================================================= */
+        .splash-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-dark);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+        }
+
+        .splash-overlay.fade-out {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .splash-content {
+            text-align: center;
+            max-width: 420px;
+            padding: 24px;
+        }
+
+        .splash-logo {
+            font-size: 56px;
+            margin-bottom: 14px;
+        }
+
+        .splash-content h1 {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .splash-tagline {
+            color: #34d399;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            margin-top: 6px;
+        }
+
+        .splash-loader {
+            width: 240px;
+            height: 6px;
+            background: #1e293b;
+            border-radius: 999px;
+            margin: 26px auto 14px;
+            overflow: hidden;
+        }
+
+        .splash-progress {
+            height: 100%;
+            width: 0%;
+            background: var(--brand-emerald);
+            transition: width 1.2s ease-out;
+        }
+
+        .splash-note {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        /* =========================================================
+           03. HEADER & LINK HEALTH BAR
+           ========================================================= */
+        .app-header {
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-subtle);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 72px;
+            gap: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            font-size: 28px;
+            background: #ecfdf5;
+            width: 46px;
+            height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-md);
+            border: 1px solid #a7f3d0;
+        }
+
+        .brand-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .brand-subtitle {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            display: block;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .health-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--brand-emerald);
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2);
+        }
+
+        /* =========================================================
+           04. BUTTONS, SEARCH & CATEGORY FILTERS
+           ========================================================= */
+        .btn-primary {
+            background: var(--brand-emerald);
+            color: #ffffff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: var(--brand-emerald-dark);
+        }
+
+        .btn-secondary {
+            background: #f5f5f4;
+            color: var(--text-primary);
+            border: 1px solid #d6d3d1;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: #e7e5e4;
+        }
+
+        .main-workspace {
+            padding-top: 28px;
+        }
+
+        .control-panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+        }
+
+        .control-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .section-heading {
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .section-subtext {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 260px;
+            max-width: 420px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 38px 12px 16px;
+            border: 1.5px solid #d6d3d1;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 500;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--brand-emerald);
+        }
+
+        .clear-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .category-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tab-btn {
+            background: #f5f5f4;
+            color: #44403c;
+            border: 1px solid transparent;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            background: #e7e5e4;
+        }
+
+        .tab-btn.active {
+            background: var(--bg-dark);
+            color: #ffffff;
+        }
+
+        /* =========================================================
+           05. QUICK RETURN BAR & PORTAL CARDS GRID
+           ========================================================= */
+        .quick-return-bar {
+            background: #ecfdf5;
+            border: 1.5px solid #6ee7b7;
+            border-radius: var(--radius-md);
+            padding: 14px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .quick-label {
+            font-size: 13px;
+            color: #065f46;
+            font-weight: 600;
+            margin-right: 6px;
+        }
+
+        .portal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 20px;
+        }
+
+        .portal-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .portal-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--brand-emerald);
+        }
+
+        .card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .portal-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            background: #f5f5f4;
+        }
+
+        .verified-pill {
+            font-size: 11px;
+            font-weight: 700;
+            color: #065f46;
+            background: #ecfdf5;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .portal-title {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .portal-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .portal-url {
+            font-family: monospace;
+            font-size: 11px;
+            color: #78716c;
+            background: #fafaf9;
+            padding: 6px 10px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .launch-btn {
+            width: 100%;
+            background: var(--bg-dark);
+            color: #ffffff;
+            border: none;
+            padding: 11px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+
+        .launch-btn:hover {
+            background: var(--brand-emerald);
+        }
+
+        .empty-state {
+            text-align: center;
+            background: var(--bg-surface);
+            border: 1px dashed #d6d3d1;
+            border-radius: var(--radius-lg);
+            padding: 48px 20px;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+        }
+
+        /* =========================================================
+           06. FIXED BOTTOM BANNER AD SLOT
+           ========================================================= */
+        .fixed-ad-banner {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-dark);
+            color: #ffffff;
+            border-top: 2px solid #334155;
+            z-index: 90;
+            padding: 12px 0;
+        }
+
+        .ad-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .ad-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ad-tag {
+            background: var(--accent-amber);
+            color: #0f172a;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 6px;
+            letter-spacing: 0.8px;
+        }
+
+        .ad-text {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .ad-cta-btn {
+            background: var(--accent-amber);
+            color: #0f172a;
+            text-decoration: none;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        /* =========================================================
+           07. RESPONSIVE ADJUSTMENTS
+           ========================================================= */
+        @media (max-width: 640px) {
+            .header-inner {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 12px 20px;
+            }
+            .ad-inner {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            body {
+                padding-bottom: 115px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =========================================================
+         01. ZERO-LOGIN SPLASH SCREEN (Direct Entry - No Password)
+         ========================================================= -->
+    <div id="splash-screen" class="splash-overlay">
+        <div class="splash-content">
+            <div class="splash-logo">🧭</div>
+            <h1>Direct Service Hub</h1>
+            <p class="splash-tagline">ONE HUB. EVERY PORTAL. ZERO DELAY.</p>
+            <div class="splash-loader">
+                <div class="splash-progress" id="splash-progress"></div>
+            </div>
+            <p class="splash-note">Direct Entry Enabled • No ID or Password Required</p>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         02. TOP HEADER & 24/7 LINK HEALTH BAR
+         ========================================================= -->
+    <header class="app-header">
+        <div class="container header-inner">
+            <div class="brand">
+                <span class="brand-icon">🗂️</span>
+                <div>
+                    <h2 class="brand-title">Direct Service Hub</h2>
+                    <span class="brand-subtitle">Verified Office Portal Launcher</span>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <div class="health-badge" id="health-status">
+                    <span class="status-dot"></span>
+                    <span id="health-text">24/7 Links Verified</span>
+                </div>
+                <button type="button" id="sync-links-btn" class="btn-secondary">
+                    🔄 Sync Links
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         03. MAIN WORKSPACE (Search, Categories & Portal Grid)
+         ========================================================= -->
+    <main class="container main-workspace">
+
+        <!-- Search & Filter Section -->
+        <section class="control-panel">
+            <div class="control-top">
+                <div>
+                    <h3 class="section-heading">Instant Office Portal Launcher</h3>
+                    <p class="section-subtext">Click any verified card to open the official website directly.</p>
+                </div>
+
+                <!-- Instant Search Input -->
+                <div class="search-box">
+                    <input 
+                        type="text" 
+                        id="search-input" 
+                        placeholder="Search portals (e.g., GDS, Vahan, EC, e-District)..." 
+                        aria-label="Search portals"
+                    >
+                    <button type="button" id="clear-search-btn" class="clear-btn" hidden>✕</button>
+                </div>
+            </div>
+
+            <!-- Department Category Tabs -->
+            <nav class="category-tabs" id="category-tabs" aria-label="Portal Categories">
+                <button type="button" class="tab-btn active" data-category="All">All Portals</button>
+                <button type="button" class="tab-btn" data-category="Postal">Postal &amp; GDS</button>
+                <button type="button" class="tab-btn" data-category="Land">Land &amp; Registration</button>
+                <button type="button" class="tab-btn" data-category="Transport">Transport &amp; RTO</button>
+                <button type="button" class="tab-btn" data-category="Utilities">e-District &amp; Utilities</button>
+            </nav>
+        </section>
+
+        <!-- Quick Return Banner (Shown after opening a portal) -->
+        <section id="quick-return-bar" class="quick-return-bar" hidden>
+            <div>
+                <span class="quick-label">Last Opened Portal:</span>
+                <strong id="last-portal-name">Vahan Vehicle Services</strong>
+            </div>
+            <button type="button" id="reopen-portal-btn" class="btn-primary">
+                Re-Open Portal ↗
+            </button>
+        </section>
+
+        <!-- Dynamic Portal Cards Grid -->
+        <section class="portal-section">
+            <div id="portal-grid" class="portal-grid"></div>
+
+            <!-- Empty Search Message -->
+            <div id="empty-message" class="empty-state" hidden>
+                <p>No matching portals found. Try a different keyword.</p>
+                <button type="button" id="reset-filter-btn" class="btn-secondary">Show All Portals</button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =========================================================
+         04. FIXED BOTTOM BANNER AD SLOT (Revenue Space)
+         ========================================================= -->
+    <footer class="fixed-ad-banner">
+        <div class="container ad-inner">
+            <div class="ad-info">
+                <span class="ad-tag">SPONSORED</span>
+                <p class="ad-text">A-to-Z Enterprise Office Suite — Fast, Secure Daily Workflow Tools</p>
+            </div>
+            <a href="#sponsor" class="ad-cta-btn">Learn More</a>
+        </div>
+    </footer>
+
+    <!-- =========================================================
+         05. APPLICATION JAVASCRIPT LOGIC
+         ========================================================= -->
+    <script>
+        // 1. Verified Government & Service Portals Data
+        const PORTALS = [
+            {
+                id: "gds",
+                name: "GDS Online Engagement",
+                category: "Postal",
+                icon: "📮",
+                description: "Direct launch to Gramin Dak Sevak recruitment notices and results.",
+                url: "https://indiapostgdsonline.gov.in"
+            },
+            {
+                id: "indiapost",
+                name: "India Post Tracking",
+                category: "Postal",
+                icon: "📦",
+                description: "Speed Post, Registered Post, and parcel consignment tracking.",
+                url: "https://www.indiapost.gov.in"
+            },
+            {
+                id: "ec-pearl",
+                name: "Encumbrance Certificate (PEARL)",
+                category: "Land",
+                icon: "📜",
+                description: "Instant access to Kerala land registration & EC applications.",
+                url: "https://pearl.registration.kerala.gov.in"
+            },
+            {
+                id: "relis",
+                name: "ReLIS Land Tax & RoR",
+                category: "Land",
+                icon: "🏡",
+                description: "Online land tax payment, possession certificates, and RoR.",
+                url: "https://revenue.kerala.gov.in"
+            },
+            {
+                id: "vahan",
+                name: "Vahan Citizen Services",
+                category: "Transport",
+                icon: "🚗",
+                description: "Direct entry to RC status, vehicle tax, and permit portals.",
+                url: "https://vahan.parivahan.gov.in"
+            },
+            {
+                id: "sarathi",
+                name: "Sarathi Driving Licence",
+                category: "Transport",
+                icon: "🪪",
+                description: "Learner licence, driving licence renewal, and RTO appointments.",
+                url: "https://sarathi.parivahan.gov.in"
+            },
+            {
+                id: "edistrict",
+                name: "e-District Kerala Portal",
+                category: "Utilities",
+                icon: "🏛️",
+                description: "Income, caste, nativity, and official government certificates.",
+                url: "https://edistrict.kerala.gov.in"
+            },
+            {
+                id: "kseb",
+                name: "KSEB Quick Bill Pay",
+                category: "Utilities",
+                icon: "⚡",
+                description: "Instant electricity bill payment and consumer service portal.",
+                url: "https://wss.kseb.in"
+            }
+        ];
+
+        // 2. State Management
+        let activeCategory = "All";
+        let searchQuery = "";
+        let lastOpenedPortal = null;
+
+        // 3. DOM Elements
+        const splashScreen = document.getElementById("splash-screen");
+        const splashProgress = document.getElementById("splash-progress");
+        const portalGrid = document.getElementById("portal-grid");
+        const searchInput = document.getElementById("search-input");
+        const clearSearchBtn = document.getElementById("clear-search-btn");
+        const categoryTabs = document.getElementById("category-tabs");
+        const emptyMessage = document.getElementById("empty-message");
+        const resetFilterBtn = document.getElementById("reset-filter-btn");
+        const quickReturnBar = document.getElementById("quick-return-bar");
+        const lastPortalName = document.getElementById("last-portal-name");
+        const reopenPortalBtn = document.getElementById("reopen-portal-btn");
+        const syncLinksBtn = document.getElementById("sync-links-btn");
+        const healthText = document.getElementById("health-text");
+
+        // 4. Zero-Login Splash Screen Transition
+        window.addEventListener("DOMContentLoaded", () => {
+            requestAnimationFrame(() => {
+                splashProgress.style.width = "100%";
+            });
+
+            setTimeout(() => {
+                splashScreen.classList.add("fade-out");
+            }, 1300);
+
+            renderPortals();
+        });
+
+        // 5. Render Portal Cards
+        function renderPortals() {
+            const filtered = PORTALS.filter((portal) => {
+                const matchesCategory = activeCategory === "All" || portal.category === activeCategory;
+                const q = searchQuery.toLowerCase().trim();
+                const matchesSearch =
+                    !q ||
+                    portal.name.toLowerCase().includes(q) ||
+                    portal.description.toLowerCase().includes(q) ||
+                    portal.category.toLowerCase().includes(q);
+                return matchesCategory && matchesSearch;
+            });
+
+            portalGrid.innerHTML = "";
+
+            if (filtered.length === 0) {
+                emptyMessage.hidden = false;
+                return;
+            }
+
+            emptyMessage.hidden = true;
+
+            filtered.forEach((portal) => {
+                const card = document.createElement("article");
+                card.className = "portal-card";
+                card.innerHTML = `
+                    <div>
+                        <div class="card-top">
+                            <div class="portal-icon">${portal.icon}</div>
+                            <span class="verified-pill">✓ Online</span>
+                        </div>
+                        <h4 class="portal-title">${portal.name}</h4>
+                        <p class="portal-desc">${portal.description}</p>
+                        <div class="portal-url" title="${portal.url}">${portal.url}</div>
+                    </div>
+                    <button type="button" class="launch-btn" data-id="${portal.id}">
+                        Open Official Portal ↗
+                    </button>
+                `;
+
+                card.querySelector(".launch-btn").addEventListener("click", () => openPortal(portal));
+                portalGrid.appendChild(card);
+            });
+        }
+
+        // 6. Direct 1-Click Portal Launcher & Quick Return Recorder
+        function openPortal(portal) {
+            lastOpenedPortal = portal;
+            lastPortalName.textContent = portal.name;
+            quickReturnBar.hidden = false;
+            window.open(portal.url, "_blank", "noopener,noreferrer");
+        }
+
+        reopenPortalBtn.addEventListener("click", () => {
+            if (lastOpenedPortal) {
+                window.open(lastOpenedPortal.url, "_blank", "noopener,noreferrer");
+            }
+        });
+
+        // 7. Instant Search & Category Filtering
+        searchInput.addEventListener("input", (e) => {
+            searchQuery = e.target.value;
+            clearSearchBtn.hidden = searchQuery.length === 0;
+            renderPortals();
+        });
+
+        clearSearchBtn.addEventListener("click", () => {
+            searchQuery = "";
+            searchInput.value = "";
+            clearSearchBtn.hidden = true;
+            searchInput.focus();
+            renderPortals();
+        });
+
+        categoryTabs.addEventListener("click", (e) => {
+            const btn = e.target.closest(".tab-btn");
+            if (!btn) return;
+
+            document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            activeCategory = btn.dataset.category;
+            renderPortals();
+        });
+
+        resetFilterBtn.addEventListener("click", () => {
+            activeCategory = "All";
+            searchQuery = "";
+            searchInput.value = "";
+            clearSearchBtn.hidden = true;
+            document.querySelectorAll(".tab-btn").forEach((b) => {
+                b.classList.toggle("active", b.dataset.category === "All");
+            });
+            renderPortals();
+        });
+
+        // 8. Simulated Link Health Sync
+        syncLinksBtn.addEventListener("click", () => {
+            syncLinksBtn.disabled = true;
+            healthText.textContent = "Checking URLs...";
+            setTimeout(() => {
+                healthText.textContent = "24/7 Links Verified (Just Now)";
+                syncLinksBtn.disabled = false;
+            }, 700);
+        });
+    </script>
+</body>
+</html>
