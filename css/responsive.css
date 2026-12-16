@@ -1,0 +1,40 @@
+/* =========================================================
+RESPONSIVE ADJUSTMENTS (Mobile & Tablet Screens)
+========================================================= */
+@media (max-width: 768px) {
+.control-top {
+flex-direction: column;
+align-items: stretch;
+}
+
+.search-box {
+    max-width: 100%;
+}
+
+
+}
+
+@media (max-width: 640px) {
+.header-inner {
+flex-direction: column;
+align-items: flex-start;
+padding: 12px 20px;
+}
+
+.quick-return-bar {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.ad-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+body {
+    padding-bottom: 115px;
+}
+
+
+}
